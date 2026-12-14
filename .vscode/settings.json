@@ -5,11 +5,10 @@
             "previewLimit": 50,
             "server": "localhost",
             "port": 5432,
-            "askForPassword": true,
             "driver": "PostgreSQL",
-            "name": "postgresql",
-            "username": "postgres",
-            "database": "personal_finance_management"
+            "name": "Pg_Local",
+            "database": "personal_finance_management",
+            "username": "postgres"
         }
     ]
 }

@@ -1,3 +1,4 @@
+--- Create table for income categories
 CREATE TABLE income_categories(
 	category_id UUID PRIMARY KEY,
 	account_id UUID NOT NULL 
@@ -12,6 +13,7 @@ CREATE TABLE income_categories(
 		CHECK (LENGTH(TRIM(category_name))>0)
 );
 
+--- This validate  case-insensitive, validate that one can't have same income category
 CREATE UNIQUE INDEX income_categories_active_name_unique
 ON income_categories (account_id, LOWER(category_name))
 WHERE deleted_at IS NULL;

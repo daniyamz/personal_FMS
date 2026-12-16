@@ -41,6 +41,12 @@ CREATE TABLE email_verifications (
         )
 );
 
+--- Valideting status
 CREATE UNIQUE INDEX one_valid_token_per_user
 ON email_verifications (user_id)
 WHERE status = 'valid';
+
+
+--- prevent duplicate verification token from been stored
+CREATE UNIQUE INDEX email_verifications_token_hash_key
+ON public.email_verifications USING btree (token_hash);

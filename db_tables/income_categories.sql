@@ -17,3 +17,9 @@ CREATE TABLE income_categories(
 CREATE UNIQUE INDEX income_categories_active_name_unique
 ON income_categories (account_id, LOWER(category_name))
 WHERE deleted_at IS NULL;
+
+--- Adding the composite unique constraint to ensure that category_id cannot be assigned to the same account_id more than once.
+ALTER TABLE income_categories
+ADD CONSTRAINT income_categories_account_category_unique
+UNIQUE (account_d, category_id)
+

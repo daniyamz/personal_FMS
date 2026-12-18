@@ -64,3 +64,40 @@ BEGIN
     RETURN NEW;
 END;
 $$;
+
+
+--- create the trigger
+CREATE TRIGGER incomes_validate_active_category
+BEFORE INSERT OR UPDATE OF account_id, category_id
+ON incomes
+EXECUTE FUNCTION validate_active_income_category()
+
+
+--- verify the trigger
+SELECT 
+	trigger_name,
+	event_mainpulation,
+	action_timing,
+	action_statement
+FROM information_schema.triggers
+WHERE event_object_table = 'incomes'
+AND trigger_name = 'incomes_validate_active_category'
+
+--- function to for automatic update
+CREATE or REPLACE FUNCTION update_income_updated_at()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+	NEW.updated_at = CURRENT_TIMESTAMP;
+
+	RETURN NEW
+END;
+$$
+
+--- create the trigger
+CREATE TRIGGER income_udatatd_at_trigger
+BEFORE UPDATE
+ON incomes
+FOR EACH row
+EXECUTE FUNCTION update_income_updated_at()

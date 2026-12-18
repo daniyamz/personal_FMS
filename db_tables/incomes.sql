@@ -101,3 +101,15 @@ BEFORE UPDATE
 ON incomes
 FOR EACH row
 EXECUTE FUNCTION update_income_updated_at()
+
+--- create index for account id
+CREATE INDEX incomes_account_id_idx
+ON incomes (account_id)
+
+--- index for category_id
+CREATE INDEX incomes_category_id_idx
+ON incomes (category_id)
+
+---index for income date
+CREATE INDEX incomes_income_date_idx
+ON incomes (income_date)

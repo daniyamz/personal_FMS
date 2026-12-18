@@ -17,3 +17,8 @@ CREATE TABLE expense_categories (
 CREATE UNIQUE INDEX expense_categories_active_name_unique
 ON expense_categories (account_id, LOWER(e_category_name))
 WHERE e_deleted_at IS NULL;
+
+--- create a composite key
+alter table expense_categories
+add constraint expense_categories_account_category_unique
+UNIQUE (account_id, e_category_id)

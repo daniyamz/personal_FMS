@@ -1,0 +1,27 @@
+--- create table for expenses
+create table expenses (
+	expense_id uuid primary key default gen_random_uuid (),
+	account_id uuid not null,
+	e_category_id uuid not null,
+	expense_amount numeric (15, 2) not null,
+	expense_date date not null, 
+	description text,
+	expense_balance_after numeric (15, 2),
+	created_at timestamptz not null default CURRENT_TIMESTAMP,
+	updated_at timestamptz not null default CURRENT_TIMESTAMP,
+	deleted_at timestamptz,
+	constraint expense_amount_check
+		check (expense_amount > 0),
+
+	constraint expens_balance_check
+		check (expense_balance_after >= 0),
+
+	constraint expense_account_fk
+		foreign key (account_id)
+		references financial_accounts (account_id)
+		on delete cascade,
+
+	constraint expense_account_category_fk
+		foreign key (account_id, e_category_id)
+		references expense_categories (account_id, e_category_id)
+)

@@ -38,3 +38,29 @@ CREATE TABLE incomes (
 		FOREIGN KEY (account_id, category_id)
 		REFERENCES income_categories(account_id, category_id)
 )
+
+/* function to Check whether the selected category belongs to the account.
+Checks whether the category is active.
+Locks the category row while the transaction is in progress.
+Rejects the operation if the category is missing or deleted. 
+Allows PostgreSQL to continue if validation succeeds. */
+CREATE OR REPLACE FUNCTION validate_active_income_category()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    PERFORM 1
+    FROM income_categories
+    WHERE account_id = NEW.account_id
+      AND category_id = NEW.category_id
+      AND deleted_at IS NULL
+    FOR SHARE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION
+            'The selected income category does not exist or is deleted.';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;

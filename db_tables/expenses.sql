@@ -25,3 +25,30 @@ create table expenses (
 		foreign key (account_id, e_category_id)
 		references expense_categories (account_id, e_category_id)
 )
+
+--- function that validate the expense categories
+create or replace function validate_active_expense_category()
+returns trigger
+language plpgsql
+as $$
+begin
+    perform 1
+    where account_id = new.account_d
+        and e_category_id = new.e_category_id
+        and deleted_at is null
+    for share;
+    if not found then 
+        raise expcetion
+            'The selected expense category does not exist or is deleted';
+    end if;
+    return new;
+
+end;
+$$
+
+--- Create the trigger 
+create trigger expenses_validate_active_categary
+before insert or update of account_id, e_category_id
+no expenses
+for each row
+excute function validate_active_expense_category()

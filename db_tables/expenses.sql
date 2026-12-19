@@ -52,3 +52,31 @@ before insert or update of account_id, e_category_id
 no expenses
 for each row
 excute function validate_active_expense_category()
+
+--- Function for automatic upadate
+CREATE OR REPLACE function update_expenses_updated_at()
+RETURNS trigger
+language plpgsql
+as $$
+begin 
+	new.updated_at = current_timestamp;
+	RETURN new;
+end;
+$$
+
+--- Trigger for fuction call
+create trigger expenses_updated_at_trigger
+before update
+on expenses
+for each row
+excute function update_expenses_updated_at();
+
+--- Create index for retrieving records more efficiently
+CREATE INDEX expense_account_id_idx
+ON expenses (account_id);
+
+CREATE INDEX expense_e_category_id_idx
+ON expenses (e_category_id);
+
+CREATE INDEX expenses_expense_date_idx
+ON expenses (expense_date);

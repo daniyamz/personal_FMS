@@ -49,3 +49,24 @@ CHECK(
 	OR
 	(delivery_status <> 'accepted' and accepted_at is NULL)
 )
+
+--- Function check for delivery status, both old and new status
+CREATE OR REPLACE FUNCTION prevent_final_delivery_status_changes()
+RETURN TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+	IF OLD.delivery_status <> 'pending' THEN
+		RAISE EXCEPTION
+			'A final email delivery status cannot be changed.';
+	END IF;
+	RETURN NEW;
+END
+$$
+
+--- Trigger the call function for execution 
+CREATE TRIGGER email_delivery_attempts_status_transition_trigger
+BEFORE UPDATE OF delivery_status
+ON email_delivery_attempts
+FOR EACH ROW
+EXECUTE FUNCTION prevent_final_delivery_status_changes()

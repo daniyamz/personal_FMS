@@ -11,3 +11,20 @@ CREATE TABLE financial_accounts(
 		CHECK (currency = 'NGN')
 	
 )
+
+---function for financial account update
+create or REPLACE FUNCTION  update_financial_accounts_updated_at()
+RETURNS trigger
+language plpgsql
+as $$
+BEGIN
+	new.updated_at = current_timestamp;
+	RETURN new;
+end;
+$$
+
+--- trigger for the function
+CREATE TRIGGER financial_accounts_updated_at_trigger
+BEFORE UPDATE on financial_accounts
+FOR each row
+execute function update_financial_accounts_updated_at()

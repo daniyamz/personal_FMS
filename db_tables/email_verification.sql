@@ -50,3 +50,8 @@ WHERE status = 'valid';
 --- prevent duplicate verification token from been stored
 CREATE UNIQUE INDEX email_verifications_token_hash_key
 ON public.email_verifications USING btree (token_hash);
+
+
+--- Add verification_id auto generation
+ALTER TABLE email_verifications
+ALTER COLUMN verification_id set default gen_random_uuid()
